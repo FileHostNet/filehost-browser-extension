@@ -1,0 +1,52 @@
+# FileHost.net browser extension
+
+Upload to [FileHost.net](https://filehost.net) from any page and turn your uploads into forum posts in one click. Manifest V3, one codebase for Chrome, Edge and Firefox 115+, plain ES modules, no remote code.
+
+## Features
+
+- **Right-click remote upload**: on a link, a video or the page, choose *Remote upload to FileHost*. A badge and notifications show progress until the video is ready.
+- **Popup**: paste many URLs (one per line), upload local files, see recent uploads with copy buttons.
+- **Link generator**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once.
+- **Options**: API key, default folder, and the FileHost.net address.
+
+Links always point to watch pages (`/v/CODE`) or the player (`/e/CODE`), never to files.
+
+## Install
+
+From the stores (once published) or from [Releases](../../releases):
+
+- **Chrome / Edge**: download `filehost-extension-chrome-<version>.zip`, unzip it, open `chrome://extensions` (`edge://extensions`), turn on Developer mode, *Load unpacked* and pick the folder.
+- **Firefox**: download `filehost-extension-firefox-<version>.zip` and load it in `about:debugging#/runtime/this-firefox` with *Load Temporary Add-on* (signed builds come from addons.mozilla.org).
+
+## Setup
+
+1. Create an API key on FileHost.net in [Settings > API Access](https://filehost.net/dashboard/settings/api).
+2. Open the extension's options, paste the key and save. The browser asks once for access to filehost.net.
+3. Optional: pick a default folder.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| `contextMenus` | The *Remote upload to FileHost* menu item |
+| `storage` | Your API key, settings and recent uploads, kept in this browser only |
+| `notifications` | Upload finished or failed |
+| `activeTab` | Read the address of the link or page you right-clicked |
+| `filehost.net` (asked when you save) | Talk to the FileHost.net API |
+
+See [PRIVACY.md](PRIVACY.md).
+
+## Development
+
+```bash
+node build.mjs      # dist/filehost-extension-chrome.zip and dist/filehost-extension-firefox.zip
+node gen-icons.mjs  # regenerate the icons
+```
+
+Load the folder itself as an unpacked extension in Chrome while developing. Firefox needs the build (its manifest uses background scripts and a gecko id). For a local FileHost.net server, set the address in the options to `http://127.0.0.1:<port>`.
+
+Releases are built by GitHub Actions from a `v*` tag; the tag must match `version` in `manifest.json`.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

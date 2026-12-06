@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check the version matches the tag
+        run: node -e "const v=require('./manifest.json').version; if ('v'+v !== process.env.GITHUB_REF_NAME) { console.error('manifest.json version ' + v + ' does not match ' + process.env.GITHUB_REF_NAME); process.exit(1); }"
+      - name: Build
+        run: |
+          node build.mjs
+          v="${GITHUB_REF_NAME#v}"
+          cd dist
+          mv filehost-extension-chrome.zip "filehost-extension-chrome-$v.zip"
+          mv filehost-extension-firefox.zip "filehost-extension-firefox-$v.zip"
+          sha256sum *.zip > SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS
+          generate_release_notes: true

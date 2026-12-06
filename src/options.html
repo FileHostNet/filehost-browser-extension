@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FileHost</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>.page { max-width: 480px; margin: 0 auto; padding: 24px 12px; }</style>
+</head>
+<body>
+  <div class="page stack">
+    <h1 data-i18n="optTitle"></h1>
+    <label class="field"><span data-i18n="lblApiKey"></span>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" data-i18n-title="tipApiKey">
+    </label>
+    <label class="field"><span data-i18n="lblBase"></span>
+      <input id="base" type="url" spellcheck="false" placeholder="https://filehost.net" data-i18n-title="tipBase">
+    </label>
+    <label class="field"><span data-i18n="lblFolder"></span>
+      <div class="row">
+        <select id="folder" class="grow"></select>
+        <button id="load" class="btn" type="button" data-i18n="btnLoadFolders"></button>
+      </div>
+    </label>
+    <div class="row">
+      <button id="save" class="btn primary" type="button" data-i18n="btnSave"></button>
+      <button id="validate" class="btn" type="button" data-i18n="btnValidate"></button>
+    </div>
+    <div id="msg" class="msg" role="status"></div>
+  </div>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
