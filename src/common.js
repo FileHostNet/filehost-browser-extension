@@ -139,7 +139,7 @@ export function embedUrl(base, code) {
   return `${base}/e/${code}`;
 }
 export function embedCode(base, code) {
-  return `<iframe src="${embedUrl(base, code)}" width=640 height=360 frameborder=0 allowfullscreen></iframe>`;
+  return `<iframe src="${embedUrl(base, code)}" width=640 height=360 frameborder=0 allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
 }
 
 export function validHttpUrl(s) {
