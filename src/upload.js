@@ -4,6 +4,7 @@
 import { t, sleep } from './common.js';
 
 const PARALLEL = 3;
+const PARALLEL_MAX = 8;
 const RETRIES = 8;
 
 function post(url, headers, body, { onProgress, signal, json } = {}) {
@@ -105,42 +106,75 @@ export async function uploadFile(file, opts) {
   };
   report();
 
+  // One URL for every chunk of the upload (index in X-Chunk-Index): one CORS preflight per upload.
+  const direct = Boolean(up.chunk_url && up.chunk_token);
+  const chunkUrl = direct ? up.chunk_url + 'chunk' : `${uploadUrl}/${up.upload_id}/chunk`;
+  const started = Date.now();
+  const firstDone = done;
+  let underway = false;
+  let wake = () => {};
+
   const sendChunk = async (index) => {
     const from = index * chunkBytes;
     const blob = file.slice(from, Math.min(total, from + chunkBytes));
-    const url = up.chunk_url && up.chunk_token ? up.chunk_url + index : `${uploadUrl}/${up.upload_id}/${index}`;
-    const headers = up.chunk_url && up.chunk_token ? { 'X-Upload-Token': up.chunk_token } : auth;
-    headers['Content-Type'] = 'application/octet-stream';
+    const headers = { ...(direct ? { 'X-Upload-Token': up.chunk_token } : auth), 'Content-Type': 'application/octet-stream', 'X-Chunk-Index': String(index) };
     const res = await withRetry(() => {
       inflight.set(index, 0);
-      return post(url, headers, blob, {
+      return post(chunkUrl, headers, blob, {
         signal,
         onProgress: (loaded) => {
           inflight.set(index, loaded);
+          underway = true;
           report();
+          wake();
         },
       }).finally(() => inflight.delete(index));
     }, signal);
     if (res.status !== 200) throw new Error(msgOf(res));
     done += blob.size;
+    underway = true;
     report();
   };
 
-  const runPool = async () => {
-    let failure = null;
-    const worker = async () => {
-      while (pending.length && !failure) {
-        const index = pending.shift();
-        try {
-          await sendChunk(index);
-        } catch (e) {
-          failure = e;
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, pending.length) }, worker));
-    if (failure) throw failure;
+  // Chunks in flight: the first alone until it is under way (its preflight answered), then 3, more
+  // on a fast line (about 3 s of sending queued, at most 8) so the pause after each chunk never
+  // leaves the line idle.
+  const target = () => {
+    if (!underway) return 1;
+    let sent = done - firstDone;
+    for (const v of inflight.values()) sent += v;
+    const rate = Math.max(0, sent) / Math.max(0.5, (Date.now() - started) / 1000);
+    return Math.max(PARALLEL, Math.min(PARALLEL_MAX, Math.ceil((rate * 3) / chunkBytes) + 2));
   };
+
+  const runPool = () =>
+    new Promise((resolve, reject) => {
+      let active = 0;
+      let failed = false;
+      const fill = () => {
+        if (failed) return;
+        while (active < target() && pending.length) {
+          active++;
+          sendChunk(pending.shift()).then(
+            () => {
+              active--;
+              fill();
+            },
+            (e) => {
+              failed = true;
+              wake = () => {};
+              reject(e);
+            }
+          );
+        }
+        if (!active && !pending.length) {
+          wake = () => {};
+          resolve();
+        }
+      };
+      wake = fill;
+      fill();
+    });
 
   // 3. Chunks, then complete. The server may still list missing chunks.
   for (let round = 0; round < 4; round++) {
