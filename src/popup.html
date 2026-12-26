@@ -2,61 +2,89 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>FileHost</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FileHost.net</title>
+  <link rel="icon" href="../icons/icon32.png">
   <link rel="stylesheet" href="ui.css">
-  <style>
-    body.popup { width: 420px; min-height: 360px; }
-    .head { padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    .out { min-height: 110px; }
-  </style>
 </head>
 <body class="popup">
-  <div class="head row between">
-    <h1>FileHost</h1>
+  <header class="head">
+    <a class="logo" id="home" href="https://filehost.net" target="_blank" rel="noopener"><picture><source srcset="logo-on-light.svg" media="(prefers-color-scheme: light)"><img src="logo.svg" alt="FileHost.net"></picture></a>
     <div class="row">
-      <button id="openTab" class="btn small" type="button" data-i18n="btnOpenTab"></button>
-      <button id="options" class="btn small" type="button" data-i18n="btnOptions"></button>
+      <button id="openTab" class="btn icon-btn" type="button" data-i18n-title="btnOpenTab"><svg class="ico"><use href="icons.svg#tab"/></svg></button>
+      <button id="options" class="btn icon-btn" type="button" data-i18n-title="btnOptions"><svg class="ico"><use href="icons.svg#gear"/></svg></button>
     </div>
-  </div>
-  <div class="tabs" role="tablist">
-    <button class="tab active" type="button" data-tab="upload" data-i18n="tabUpload"></button>
-    <button class="tab" type="button" data-tab="recent" data-i18n="tabRecent"></button>
-    <button class="tab" type="button" data-tab="links" data-i18n="tabLinks"></button>
-  </div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="tab" type="button" role="tab" data-tab="page"><svg class="ico"><use href="icons.svg#download"/></svg><span data-i18n="tabPage"></span><span class="count" id="foundCount"></span></button>
+    <button class="tab active" type="button" role="tab" data-tab="upload"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="tabUpload"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="recent"><svg class="ico"><use href="icons.svg#folder"/></svg><span data-i18n="tabRecent"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="links"><svg class="ico"><use href="icons.svg#code"/></svg><span data-i18n="tabLinks"></span></button>
+  </nav>
 
-  <section class="panel wrap stack" id="p-upload">
-    <textarea id="urls" spellcheck="false" data-i18n-ph="urlsPlaceholder"></textarea>
-    <div class="row">
-      <button id="remote" class="btn primary" type="button" data-i18n="btnRemote"></button>
-      <button id="pick" class="btn" type="button" data-i18n="btnFile" data-i18n-title="tipKeepOpen"></button>
+  <section class="panel" id="p-page" hidden>
+    <div class="row between small list-head" id="foundbar" hidden>
+      <label class="check"><input id="foundAll" type="checkbox"><span data-i18n="btnSelectAll"></span></label>
+      <span class="muted" id="foundPicked"></span>
+    </div>
+    <div id="found" class="list"></div>
+    <div id="pagemsg" class="msg" role="status"></div>
+    <div class="actions" id="foundactions" hidden>
+      <button id="pgDownload" class="btn primary" type="button" data-i18n-title="tipDownload"><svg class="ico"><use href="icons.svg#download"/></svg><span data-i18n="btnDownload"></span></button>
+      <button id="pgOpen" class="btn" type="button"><svg class="ico"><use href="icons.svg#open"/></svg><span data-i18n="btnOpen"></span></button>
+      <button id="pgCopy" class="btn" type="button"><svg class="ico"><use href="icons.svg#copy"/></svg><span data-i18n="btnCopy"></span></button>
+      <button id="pgSave" class="btn" type="button" data-i18n-title="tipSaveAccount"><svg class="ico"><use href="icons.svg#folder-plus"/></svg><span data-i18n="btnSaveAccount"></span></button>
+    </div>
+  </section>
+
+  <section class="panel" id="p-upload">
+    <div class="block" id="nokey" hidden>
+      <span class="label" data-i18n="errNoKey"></span>
+      <div class="row">
+        <button id="addKey" class="btn primary" type="button" data-i18n="btnAddKey"></button>
+        <a id="getKey" class="btn" target="_blank" rel="noopener" data-i18n="btnGetKey"></a>
+      </div>
+    </div>
+    <div class="block">
+      <label class="label" for="urls" data-i18n="lblRemote"></label>
+      <textarea id="urls" spellcheck="false" data-i18n-ph="urlsPlaceholder"></textarea>
+      <button id="remote" class="btn primary" type="button"><svg class="ico"><use href="icons.svg#cloud"/></svg><span data-i18n="btnRemote"></span></button>
+    </div>
+    <div class="block">
+      <div class="row between">
+        <span class="label" data-i18n="lblDevice"></span>
+        <button id="pick" class="btn" type="button" data-i18n-title="tipKeepOpen"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="btnFile"></span></button>
+      </div>
       <input id="file" type="file" multiple hidden>
     </div>
+    <div class="row small muted list-head"><svg class="ico"><use href="icons.svg#folder"/></svg><span><span data-i18n="lblUploadTo"></span> <span id="target"></span></span></div>
     <div id="upmsg" class="msg" role="status"></div>
   </section>
 
-  <section class="panel wrap stack" id="p-recent" hidden>
+  <section class="panel" id="p-recent" hidden>
     <div id="recent" class="list"></div>
-    <div class="row"><button id="clear" class="btn small" type="button" data-i18n="btnClearDone"></button></div>
+    <div class="actions"><button id="clear" class="btn" type="button"><svg class="ico"><use href="icons.svg#trash"/></svg><span data-i18n="btnClearDone"></span></button></div>
   </section>
 
-  <section class="panel wrap stack" id="p-links" hidden>
-    <div class="row between muted">
-      <span data-i18n="lblFinished"></span>
-      <label class="row"><input id="all" type="checkbox"><span data-i18n="btnSelectAll"></span></label>
+  <section class="panel" id="p-links" hidden>
+    <div class="row between small list-head">
+      <label class="check"><input id="all" type="checkbox"><span data-i18n="btnSelectAll"></span></label>
+      <span class="muted" data-i18n="lblFinished"></span>
     </div>
-    <div id="ready" class="list" style="max-height:140px"></div>
-    <label class="field"><span data-i18n="lblCodes"></span>
-      <textarea id="codes" spellcheck="false" style="min-height:48px" data-i18n-ph="codesPlaceholder"></textarea>
-    </label>
-    <div class="row">
-      <select id="format" class="grow" aria-label="Format"></select>
+    <div id="ready" class="list" style="max-height:138px"></div>
+    <div class="field">
+      <label class="label" for="codes" data-i18n="lblCodes"></label>
+      <textarea id="codes" spellcheck="false" style="min-height:56px" data-i18n-ph="codesPlaceholder"></textarea>
+    </div>
+    <div class="row compact">
+      <select id="format" class="grow" data-i18n-aria="lblFormat"></select>
       <button id="gen" class="btn primary" type="button" data-i18n="btnGenerate"></button>
     </div>
-    <textarea id="out" class="out" readonly spellcheck="false" aria-label="Output"></textarea>
-    <div class="row">
-      <button id="copyOut" class="btn" type="button" data-i18n="btnCopy"></button>
-      <span id="linkmsg" class="msg"></span>
+    <div class="field" id="outbox" hidden>
+      <textarea id="out" readonly spellcheck="false" data-i18n-aria="lblOutput"></textarea>
+      <button id="copyOut" class="btn" type="button"><svg class="ico"><use href="icons.svg#copy"/></svg><span data-i18n="btnCopy"></span></button>
     </div>
+    <div id="linkmsg" class="msg" role="status"></div>
   </section>
 
   <script type="module" src="popup.js"></script>

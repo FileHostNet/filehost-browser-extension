@@ -3,8 +3,11 @@
 import {
   ApiError, t, uid, sleep, getSettings, apiGet, hasAccess, hostPatterns, addItem, updateItem, getItems, isFinal, validHttpUrl,
 } from './common.js';
+import { scanTab } from './finder.js';
+import { storeFound } from './page-links.js';
 
 const MENU_ID = 'fh-remote';
+const FIND_ID = 'fh-find';
 const BADGE_COLOR = '#4a7dff';
 const MAX_TRACK_MS = 2 * 60 * 60 * 1000;
 const running = new Set();
@@ -15,6 +18,12 @@ function createMenu() {
       id: MENU_ID,
       title: t('menuRemote'),
       contexts: ['link', 'video', 'page'],
+    });
+    // On the toolbar button and on selected text: two entries in one menu would put the upload into a submenu.
+    chrome.contextMenus.create({
+      id: FIND_ID,
+      title: t('menuFind'),
+      contexts: ['action', 'selection'],
     });
   });
 }
@@ -30,7 +39,20 @@ function pickUrl(info) {
   return cands.find((u) => u && validHttpUrl(u)) || '';
 }
 
-chrome.contextMenus.onClicked.addListener(async (info) => {
+/** The links of a page in a tab of their own. The click on the menu gives access to that page (activeTab). */
+async function findLinks(tab) {
+  let found = [];
+  let error = '';
+  try {
+    found = await scanTab(tab.id, (await getSettings()).baseUrl);
+  } catch (e) {
+    error = t('errPage');
+  }
+  await chrome.tabs.create({ url: await storeFound(found, error) });
+}
+
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === FIND_ID) return findLinks(tab);
   if (info.menuItemId !== MENU_ID) return;
   const url = pickUrl(info);
   try {
@@ -45,6 +67,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === 'remote') {
     startRemote(msg.urls || [], false).then(
       (r) => sendResponse({ ok: true, added: r }),
+      (e) => sendResponse({ ok: false, error: e.message })
+    );
+    return true;
+  }
+  if (msg.type === 'save') {
+    saveVideos(msg.videos || []).then(
+      (r) => sendResponse({ ok: true, ...r }),
       (e) => sendResponse({ ok: false, error: e.message })
     );
     return true;
@@ -119,6 +148,43 @@ async function startRemote(urls, fromMenu) {
   if (added) notify(t('notifyAdded'), added === 1 ? list[0] : String(added));
   else if (lastError) throw new Error(lastError);
   return added;
+}
+
+// Copies videos into the account, skipping those already in it. A copy counts as an upload.
+async function saveVideos(videos) {
+  const settings = await getSettings();
+  const own = [];
+  try {
+    const json = await apiGet(settings, '/api/file/check', { file_code: videos.map((v) => v.code).join(',') });
+    for (const row of json.result || []) own.push(String(row.filecode));
+  } catch (e) {
+    if (e.status !== 404) throw e; // 404: none of them is
+  }
+  const saved = [];
+  let failed = 0;
+  let error = '';
+  for (const v of videos) {
+    if (own.includes(v.code)) continue;
+    try {
+      const json = await apiGet(settings, '/api/file/clone', { file_code: v.code, fld_id: settings.folderId });
+      const id = uid();
+      await addItem({
+        id, kind: 'copy', source: v.url, title: v.title || '', code: String(json.result.filecode),
+        status: v.ready ? 'ready' : 'processing', progress: 1, added: Date.now(), folder: settings.folderId,
+      });
+      saved.push(v.code);
+      if (!v.ready) trackItem(id);
+    } catch (e) {
+      failed++;
+      error = e.message;
+      // The key or its limit is refused: the others would be too.
+      if (e.status === 401 || e.status === 429) {
+        failed = videos.filter((x) => !own.includes(x.code)).length - saved.length;
+        break;
+      }
+    }
+  }
+  return { saved, own, failed, error };
 }
 
 const SOURCE_FAIL = /fail|error|cancel|abort|invalid|reject/i;

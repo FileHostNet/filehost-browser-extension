@@ -59,7 +59,7 @@ export async function uploadFile(file, opts) {
   const total = file.size;
 
   // 1. Browser upload token.
-  const tokBody = { key };
+  const tokBody = { key, files: '1' }; // every kind of file, not only videos
   if (folderId && folderId !== '0') tokBody.fld_id = folderId;
   const tokRes = await withRetry(
     () => post(new URL('/api/upload/token', base).toString(), { Authorization: 'Bearer ' + key }, tokBody, { json: true, signal }),

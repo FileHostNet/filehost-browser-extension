@@ -14,10 +14,15 @@ function targetManifest(target) {
   if (target === 'firefox') {
     delete m.minimum_chrome_version;
     m.background = { scripts: ['src/background.js'], type: 'module' };
-    // Firefox 115 to 127 has no optional_host_permissions, host patterns go in optional_permissions.
-    m.optional_permissions = [...(m.optional_permissions || []), ...(m.optional_host_permissions || [])];
-    delete m.optional_host_permissions;
-    m.browser_specific_settings = { gecko: { id: 'extension@filehost.net', strict_min_version: '115.0' } };
+    // What is sent to FileHost.net, shown by Firefox when it is installed (addons.mozilla.org asks for it;
+    // Firefox knows it from 140). Same in ve_integrations_firefox_manifest() on the site.
+    m.browser_specific_settings = {
+      gecko: {
+        id: 'extension@filehost.net',
+        strict_min_version: '140.0',
+        data_collection_permissions: { required: ['authenticationInfo', 'browsingActivity', 'websiteContent'] },
+      },
+    };
   }
   return m;
 }

@@ -1,15 +1,23 @@
 # FileHost.net browser extension
 
-Upload to [FileHost.net](https://filehost.net) from any page and turn your uploads into forum posts in one click. Manifest V3, one codebase for Chrome, Edge and Firefox 115+, plain ES modules, no remote code.
+Find every [FileHost.net](https://filehost.net) link on a page, download or save them together, upload from any page and turn your uploads into forum posts. Manifest V3, one codebase for Chrome, Edge and Firefox 140+, plain ES modules, no remote code.
 
 ## Features
 
+- **Links on this page**: click the extension and it lists the page's FileHost.net videos, files and folders with name, size and state (available, processing, not found). It also finds links in plain text, code boxes and behind a forum's redirect page. Pick the ones you want and
+  - **Download** them: each one's FileHost.net page opens and, with Premium, the download starts right away; a folder comes as one ZIP. Without Premium you get the page with its usual wait.
+  - **Open** or **Copy** them all.
+  - **Save to account**: copies the videos to your account (needs an API key; the owner must allow copies).
+
+  Also in the menu of the toolbar button and of selected text: *Find FileHost links on this page*. No API key or site access is needed for the list.
 - **Right-click remote upload**: on a link, a video or the page, choose *Remote upload to FileHost*. A badge and notifications show progress until the video is ready.
 - **Popup**: paste many URLs (one per line), upload local files, see recent uploads with copy buttons.
 - **Link generator**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once.
-- **Options**: API key, default folder, and the FileHost.net address.
+- **Settings**: API key, default folder, and the FileHost.net address.
 
-Links always point to watch pages (`/v/CODE`) or the player (`/e/CODE`), never to files.
+Links always point to FileHost.net pages or the player (`/e/CODE`), never to files, and downloads always start on those pages.
+
+It follows your browser's light or dark theme and looks like the site.
 
 ## Install
 
@@ -20,18 +28,21 @@ From the stores (once published) or from [Releases](../../releases):
 
 ## Setup
 
+The list of links works at once. To upload and to save videos to your account:
+
 1. Create an API key on FileHost.net in [Settings > API Access](https://filehost.net/dashboard/settings/api).
-2. Open the extension's options, paste the key and save. The browser asks once for access to filehost.net.
+2. Open the extension's settings, paste the key and save. The browser asks once for access to filehost.net.
 3. Optional: pick a default folder.
 
 ## Permissions
 
 | Permission | Why |
 |---|---|
-| `contextMenus` | The *Remote upload to FileHost* menu item |
+| `contextMenus` | The *Remote upload to FileHost* and *Find FileHost links on this page* menu items |
 | `storage` | Your API key, settings and recent uploads, kept in this browser only |
 | `notifications` | Upload finished or failed |
-| `activeTab` | Read the address of the link or page you right-clicked |
+| `activeTab` | Access to the page in front of you, only when you click the extension or its menu |
+| `scripting` | Look for FileHost.net links on that page |
 | `filehost.net` (asked when you save) | Talk to the FileHost.net API |
 
 See [PRIVACY.md](PRIVACY.md).
@@ -42,6 +53,7 @@ See [PRIVACY.md](PRIVACY.md).
 node build.mjs      # dist/filehost-extension-chrome.zip and dist/filehost-extension-firefox.zip
 node gen-icons.mjs  # regenerate the icons
 ```
+
 
 Load the folder itself as an unpacked extension in Chrome while developing. Firefox needs the build (its manifest uses background scripts and a gecko id). For a local FileHost.net server, set the address in the options to `http://127.0.0.1:<port>`.
 

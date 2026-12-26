@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- Links behind a forum's redirect page are found (`/out?url=https%3A%2F%2Ffilehost.net%2F...`).
+- Uploads ask for a token that takes every kind of file, as the site now gives out tokens for videos only by default.
+
+## 1.1.0 (2026-12-26)
+
+- Links on this page: click the extension (or choose *Find FileHost links on this page* in the menu of its button or of selected text) to list the page's FileHost.net videos, files and folders with name, size and state, then download, open, copy or save them to your account. Works without an API key and only on the page you click it on.
+- One click downloads for Premium: the pages of the picked links open and start their downloads, folders as one ZIP.
+- New design: the look of FileHost.net with its logo and icon, light and dark theme, the same layout in the popup, in a full tab and in the settings.
+- Settings: errors are shown at their field, *Save* checks the key, the key can be shown, a link leads to the page where you get one.
+- Uploads show their percentage, and link codes use the title of a recent upload when no API key is set.
+- Firefox 140 or later (the version that shows what an add-on sends before it is installed).
+
 ## 1.0.2 (2026-12-13)
 
 - Faster file uploads: every chunk of an upload goes to one address (index in `X-Chunk-Index`), the first alone until it is under way, then 3 in flight, up to 8 on a fast connection.

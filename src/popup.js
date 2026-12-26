@@ -1,18 +1,17 @@
 import {
   t, applyI18n, getSettings, apiGet, hasAccess, hostPatterns, getItems, addItem, updateItem, removeItem, mutateItems, isFinal,
-  uid, watchUrl, embedCode,
+  uid, watchUrl, embedCode, icon, flashDone,
 } from './common.js';
 import { uploadFile } from './upload.js';
 import { FORMATS, parseCodes, buildLinks } from './links.js';
+import { initPageLinks, foundLinks, storeFound } from './page-links.js';
 
 applyI18n();
 const $ = (id) => document.getElementById(id);
 
 // Opened as a full tab (wider, needed by Firefox for the file picker).
 if (new URLSearchParams(location.search).has('tab')) {
-  document.body.classList.remove('popup');
-  document.body.style.maxWidth = '640px';
-  document.body.style.margin = '0 auto';
+  document.body.classList.replace('popup', 'full');
   $('openTab').hidden = true;
 }
 
@@ -22,13 +21,18 @@ let items = [];
 // ---- Tabs ----
 for (const btn of document.querySelectorAll('.tab')) {
   btn.addEventListener('click', () => {
-    for (const b of document.querySelectorAll('.tab')) b.classList.toggle('active', b === btn);
+    for (const b of document.querySelectorAll('.tab')) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-selected', String(b === btn));
+    }
     for (const p of document.querySelectorAll('.panel')) p.hidden = p.id !== 'p-' + btn.dataset.tab;
   });
 }
 $('options').addEventListener('click', () => chrome.runtime.openOptionsPage());
-$('openTab').addEventListener('click', () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('src/popup.html?tab=1') });
+$('addKey').addEventListener('click', () => chrome.runtime.openOptionsPage());
+$('openTab').addEventListener('click', async () => {
+  const found = foundLinks();
+  await chrome.tabs.create({ url: found.length ? await storeFound(found) : chrome.runtime.getURL('src/popup.html?tab=1') });
   window.close();
 });
 
@@ -37,13 +41,12 @@ function flash(el, text, ok) {
   el.className = 'msg ' + (text ? (ok ? 'ok' : 'bad') : '');
 }
 
-async function copy(text, el) {
+async function copy(text, btn, msg) {
   try {
     await navigator.clipboard.writeText(text);
-    flash(el, t('copied'), true);
-    setTimeout(() => flash(el, ''), 1500);
+    flashDone(btn);
   } catch (e) {
-    flash(el, e.message);
+    flash(msg, e.message);
   }
 }
 
@@ -121,7 +124,9 @@ async function uploadOne({ id, file, title }, settings) {
       onProgress: (loaded, total) => {
         state.pct = total ? loaded / total : 0;
         const bar = document.querySelector(`[data-bar="${id}"]`);
-        if (bar) bar.style.width = Math.round(state.pct * 100) + '%';
+        if (bar) bar.style.width = percent(state.pct);
+        const label = document.querySelector(`[data-pct="${id}"]`);
+        if (label) label.textContent = percent(state.pct);
       },
     });
     if (!r.code) throw new Error(t('errUploadFailed'));
@@ -146,7 +151,10 @@ function el(tag, attrs = {}, ...kids) {
   return e;
 }
 
+const KIND_ICON = { remote: 'cloud', file: 'upload', copy: 'folder-plus' };
 const STATUS_KEY = { queued: 'stQueued', transferring: 'stTransferring', uploading: 'stUploading', processing: 'stProcessing', ready: 'stReady', failed: 'stFailed' };
+
+const percent = (part) => Math.round(part * 100) + '%';
 
 function shortLabel(s, n = 60) {
   return s.length > n ? s.slice(0, n - 1) + '…' : s;
@@ -155,8 +163,9 @@ function shortLabel(s, n = 60) {
 async function renderRecent(base) {
   const box = $('recent');
   box.replaceChildren();
+  $('clear').hidden = !items.some((i) => isFinal(i.status));
   if (!items.length) {
-    box.append(el('div', { class: 'empty' }, t('emptyRecent')));
+    box.append(el('div', { class: 'empty' }, icon('upload'), t('emptyRecent')));
     return;
   }
   for (const i of items) {
@@ -164,27 +173,28 @@ async function renderRecent(base) {
     const pct = live.has(i.id) ? live.get(i.id).pct : i.progress || 0;
     const showBar = i.status === 'uploading' || i.status === 'transferring';
     const cls = i.status === 'ready' ? 'ready' : i.status === 'failed' ? 'failed' : 'active';
-    const status = el('span', { class: 'badge ' + cls }, t(STATUS_KEY[i.status] || 'stQueued'));
-    const actions = el('div', { class: 'row' });
-    if (i.code) {
-      const msg = el('span', { class: 'msg ok' });
-      actions.append(
-        el('button', { class: 'btn small', type: 'button', title: t('tipCopyLink'), onclick: () => copy(watchUrl(base, i.code), msg) }, t('btnCopyLink')),
-        el('button', { class: 'btn small', type: 'button', title: t('tipCopyEmbed'), onclick: () => copy(embedCode(base, i.code), msg) }, t('btnCopyEmbed')),
-        msg
-      );
-    }
-    if (live.has(i.id)) {
-      actions.append(el('button', { class: 'btn small', type: 'button', onclick: () => live.get(i.id) && live.get(i.id).ctrl.abort() }, t('btnCancel')));
-    } else {
-      actions.append(el('button', { class: 'btn small', type: 'button', style: 'margin-left:auto', onclick: () => removeItem(i.id) }, t('btnRemove')));
-    }
+    const err = el('div', { class: 'err' }, i.status === 'failed' && i.error ? i.error : '');
+    const tool = (name, title, onclick, extra = '') => {
+      const btn = el('button', { class: 'btn icon-btn plain ' + extra, type: 'button', title, 'aria-label': title }, icon(name));
+      btn.addEventListener('click', () => onclick(btn));
+      return btn;
+    };
     box.append(
       el('div', { class: 'item' },
-        el('div', { class: 'row between' }, el('span', { class: 'name grow', title: i.source || label }, shortLabel(label)), status),
-        showBar ? el('div', { class: 'bar' }, el('i', { 'data-bar': i.id, style: `width:${Math.round(pct * 100)}%` })) : null,
-        i.status === 'failed' && i.error ? el('div', { class: 'err' }, i.error) : null,
-        actions
+        el('div', { class: 'row' },
+          icon(KIND_ICON[i.kind] || 'video', 'kind'),
+          el('div', { class: 'grow' },
+            el('span', { class: 'name line', title: i.source || label }, shortLabel(label)),
+            el('span', { class: 'badge ' + cls }, t(STATUS_KEY[i.status] || 'stQueued') + ' ', el('span', { 'data-pct': i.id }, showBar && pct ? percent(pct) : ''))
+          ),
+          i.code ? tool('copy', t('tipCopyLink'), (btn) => copy(watchUrl(base, i.code), btn, err)) : null,
+          i.code ? tool('code', t('tipCopyEmbed'), (btn) => copy(embedCode(base, i.code), btn, err)) : null,
+          live.has(i.id)
+            ? tool('close', t('btnCancel'), () => live.get(i.id) && live.get(i.id).ctrl.abort(), 'danger')
+            : tool('close', t('btnRemove'), () => removeItem(i.id), 'danger')
+        ),
+        showBar ? el('div', { class: 'bar' }, el('i', { 'data-bar': i.id, style: 'width:' + percent(pct) })) : null,
+        err
       )
     );
   }
@@ -214,7 +224,7 @@ function renderReady() {
     const cb = el('input', { type: 'checkbox' });
     cb.checked = selected.has(i.code);
     cb.addEventListener('change', () => (cb.checked ? selected.add(i.code) : selected.delete(i.code)));
-    box.append(el('label', { class: 'item row' }, cb, el('span', { class: 'name grow', title: i.title || i.code }, shortLabel(i.title || i.code))));
+    box.append(el('label', { class: 'item pick' }, cb, el('span', { class: 'name grow', title: i.title || i.code }, shortLabel(i.title || i.code))));
   }
 }
 
@@ -264,12 +274,14 @@ $('gen').addEventListener('click', async () => {
       return flash(msg, e.message);
     }
   }
-  const entries = codes.map((code) => ({ code, ...(info.get(code) || {}) }));
+  const title = (code) => (items.find((i) => i.code === code) || {}).title;
+  const entries = codes.map((code) => ({ code, title: title(code), ...(info.get(code) || {}) }));
+  $('outbox').hidden = false;
   $('out').value = buildLinks(entries, $('format').value, settings.baseUrl);
 });
 
 $('copyOut').addEventListener('click', () => {
-  if ($('out').value) copy($('out').value, $('linkmsg'));
+  if ($('out').value) copy($('out').value, $('copyOut'), $('linkmsg'));
 });
 
 // ---- Live data ----
@@ -278,11 +290,17 @@ async function refresh() {
   const s = await getSettings();
   renderRecent(s.baseUrl);
   renderReady();
+  $('home').href = s.baseUrl;
+  $('getKey').href = s.baseUrl + '/dashboard/settings/api';
+  $('nokey').hidden = Boolean(s.apiKey);
+  $('target').textContent = s.folderId === '0' ? t('folderTop') : s.folderName || s.folderId;
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && changes.recent) refresh();
+  if (area === 'local' && (changes.recent || changes.settings)) refresh();
 });
+
+initPageLinks({ el, flash, copy, switchTo })();
 
 (async () => {
   await settleOrphans();

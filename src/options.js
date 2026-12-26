@@ -10,6 +10,12 @@ const baseEl = $('base');
 const folderEl = $('folder');
 const msgEl = $('msg');
 
+/** Red outline and the reason under the field; an empty text clears it. */
+function fieldError(input, text) {
+  input.classList.toggle('invalid', Boolean(text));
+  $(input.id + 'Error').textContent = text || '';
+}
+
 function say(text, ok) {
   msgEl.textContent = text || '';
   msgEl.className = 'msg ' + (text ? (ok ? 'ok' : 'bad') : '');
@@ -48,7 +54,15 @@ async function requestAccess(base) {
 }
 
 async function draft() {
-  const baseUrl = normalizeBase(baseEl.value);
+  fieldError(keyEl, '');
+  fieldError(baseEl, '');
+  let baseUrl;
+  try {
+    baseUrl = normalizeBase(baseEl.value);
+  } catch (e) {
+    fieldError(baseEl, e.message);
+    return null;
+  }
   baseEl.value = baseUrl;
   return { apiKey: keyEl.value.trim(), baseUrl };
 }
@@ -58,39 +72,52 @@ async function init() {
   keyEl.value = s.apiKey;
   baseEl.value = s.baseUrl || DEFAULT_BASE;
   setFolderOptions([], s.folderId, s.folderName);
+  $('getKey').href = (s.baseUrl || DEFAULT_BASE) + '/dashboard/settings/api';
+}
+
+$('eye').addEventListener('click', () => {
+  const show = keyEl.type === 'password';
+  keyEl.type = show ? 'text' : 'password';
+  $('eye').setAttribute('aria-pressed', String(show));
+});
+
+/** Asks FileHost.net whether the key works; the reason goes under the key field. */
+async function checkKey(d) {
+  try {
+    const json = await apiGet(d, '/api/account/info');
+    return (json.result && json.result.email) || 'OK';
+  } catch (e) {
+    fieldError(keyEl, e.message);
+    return '';
+  }
 }
 
 $('save').addEventListener('click', async () => {
   say('');
-  let d;
-  try {
-    d = await draft();
-  } catch (e) {
-    say(e.message);
-    return;
-  }
+  const d = await draft();
+  if (!d) return;
   const granted = await requestAccess(d.baseUrl);
   await saveSettings({ ...d, folderId: folderEl.value || '0', folderName: currentFolderName() });
-  if (!granted) say(t('errPermission'));
-  else say(t('okSaved'), true);
+  if (!granted) return say(t('errPermission'));
+  if (!d.apiKey || (await checkKey(d))) say(t('okSaved'), true);
 });
 
 $('validate').addEventListener('click', async () => {
   say('');
-  try {
-    const d = await draft();
-    if (!(await requestAccess(d.baseUrl))) throw new Error(t('errPermission'));
-    const json = await apiGet(d, '/api/account/info');
-    say(t('okKey', [(json.result && json.result.email) || 'OK']), true);
-  } catch (e) {
-    say(e.message);
-  }
+  const d = await draft();
+  if (!d) return;
+  if (!d.apiKey) return fieldError(keyEl, t('errKeyEmpty'));
+  if (!(await requestAccess(d.baseUrl))) return say(t('errPermission'));
+  const account = await checkKey(d);
+  if (account) say(t('okKey', [account]), true);
 });
 
 $('load').addEventListener('click', async () => {
   say('');
+  const d = await draft();
+  if (!d) return;
+  if (!d.apiKey) return fieldError(keyEl, t('errKeyEmpty'));
   try {
-    const d = await draft();
     if (!(await requestAccess(d.baseUrl))) throw new Error(t('errPermission'));
     const list = await loadFolders(d);
     setFolderOptions(list, folderEl.value, '');
