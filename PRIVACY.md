@@ -8,6 +8,8 @@ The FileHost.net extension has no analytics, no tracking and no remote code.
 - **Files you upload** go to FileHost.net and its own upload servers, which may be on another domain. Your API key is not sent to those.
 - Nothing is sent to anyone else, sold, or used for advertising.
 
+The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), including the Limited Use requirements.
+
 Removing the extension deletes everything it stored. FileHost.net's own privacy terms: https://filehost.net/privacy
 
 Questions: support@filehost.net

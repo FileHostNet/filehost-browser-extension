@@ -35,6 +35,10 @@ The list of links works at once. To upload and to save videos to your account:
 2. Open the extension's settings, paste the key and save. The browser asks once for access to filehost.net.
 3. Optional: pick a default folder.
 
+## Try it
+
+Click the extension on this page. It lists this video with its name, size and state: https://filehost.net/v/xMbo4n4cxKdH
+
 ## Permissions
 
 | Permission | Why |
