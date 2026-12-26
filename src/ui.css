@@ -70,6 +70,10 @@ a:hover { text-decoration: underline; }
 .tabs { display: flex; padding: 0 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .tab { display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; height: 44px; padding: 0 6px; background: none; border: 0; border-bottom: 2px solid transparent; border-top: 2px solid transparent; color: var(--muted); font-weight: 500; white-space: nowrap; cursor: pointer; }
 .tab:hover { color: var(--strong); }
+.tabs.tight { padding: 0 4px; font-size: 13px; }
+.tabs.tight .tab { min-width: 0; gap: 4px; padding: 0 3px; }
+.tabs.tight .tab > .ico { display: none; }
+.tabs.tight .tab > span:not(.count) { overflow: hidden; text-overflow: ellipsis; }
 .tab.active { color: var(--strong); border-bottom-color: var(--accent-line); }
 .tab.active .ico { color: var(--accent); }
 .tab:focus-visible { outline-offset: -3px; }
@@ -114,9 +118,14 @@ input.invalid, input.invalid:focus { border-color: var(--danger); box-shadow: no
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field-error { color: var(--danger); font-size: 13px; }
 .field-error:empty { display: none; }
-select { appearance: none; padding-right: 34px; background-repeat: no-repeat; background-position: right 11px center; background-image: url("chevron.svg"); cursor: pointer; text-overflow: ellipsis; }
+select { appearance: none; padding-inline-end: 34px; background-repeat: no-repeat; background-position: right 11px center; background-image: url("chevron.svg"); cursor: pointer; text-overflow: ellipsis; }
 .pass { position: relative; flex: 1; }
-.pass input { padding-right: 44px; }
+.pass input { padding-inline-end: 44px; }
+[dir=rtl] select { background-position: left 11px center; }
+[dir=rtl] .pass input { padding-right: 44px; padding-left: 12px; }
+[dir=rtl] .pass button { right: auto; left: 0; }
+/* Addresses and codes read left to right; the translated placeholder keeps the page's direction. */
+[dir=rtl] textarea:not(:placeholder-shown) { direction: ltr; text-align: left; }
 .pass button { position: absolute; top: 0; right: 0; width: 42px; height: 40px; display: grid; place-items: center; padding: 0; background: none; border: 0; border-radius: var(--radius); color: var(--muted); cursor: pointer; }
 .pass button:hover, .pass button[aria-pressed=true] { color: var(--accent); }
 input[type=password]::-ms-reveal { display: none; }
@@ -143,6 +152,7 @@ input[type=checkbox]:disabled { cursor: default; opacity: .5; }
 .badge.active { color: var(--accent); }
 .bar { height: 4px; margin-top: 8px; background: var(--raised); border-radius: 2px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--accent-line); width: 0; }
+.err:empty { display: none; }
 .err { margin-top: 4px; color: var(--danger); font-size: 13px; overflow-wrap: anywhere; }
 .empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 36px 16px; color: var(--muted); text-align: center; }
 .empty .ico { width: 32px; height: 32px; }
@@ -166,6 +176,6 @@ body.full .actions .btn { flex: none; }
 @media (max-width: 520px) { body.full .tab { flex: 1; padding: 0 4px; } body.full .tab .ico { display: none; } }
 .options { gap: 20px; padding: 24px; }
 .options .foot { padding-top: 20px; border-top: 1px solid var(--line); }
-.options .foot .btn { margin-left: auto; min-width: 110px; }
+.options .foot .btn { margin-inline-start: auto; min-width: 110px; }
 .btn.tall { height: 40px; }
 @media (max-width: 520px) { body.full .panel { padding: 16px; } .options { padding: 16px; } }

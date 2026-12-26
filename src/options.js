@@ -21,6 +21,9 @@ function say(text, ok) {
   msgEl.className = 'msg ' + (text ? (ok ? 'ok' : 'bad') : '');
 }
 
+let foldersKey = ''; // the API key the folder in the list belongs to
+
+/** Returns false when the chosen folder is not there any more; a kept name stands for a folder not loaded. */
 function setFolderOptions(list, selected, selectedName) {
   folderEl.replaceChildren();
   const add = (value, label) => {
@@ -35,8 +38,9 @@ function setFolderOptions(list, selected, selectedName) {
     add(f.id, '  '.repeat(f.depth) + f.name);
     if (f.id === selected) found = true;
   }
-  if (!found && selected) add(selected, selectedName || selected);
-  folderEl.value = selected || '0';
+  if (!found && selected && selectedName !== null) add(selected, selectedName || selected);
+  folderEl.value = found || selectedName !== null ? selected || '0' : '0';
+  return found || selectedName !== null;
 }
 
 function currentFolderName() {
@@ -53,7 +57,8 @@ async function requestAccess(base) {
   }
 }
 
-async function draft() {
+// Not async: the permission request after it must still count as part of the click.
+function draft() {
   fieldError(keyEl, '');
   fieldError(baseEl, '');
   let baseUrl;
@@ -72,6 +77,7 @@ async function init() {
   keyEl.value = s.apiKey;
   baseEl.value = s.baseUrl || DEFAULT_BASE;
   setFolderOptions([], s.folderId, s.folderName);
+  foldersKey = s.apiKey;
   $('getKey').href = (s.baseUrl || DEFAULT_BASE) + '/dashboard/settings/api';
 }
 
@@ -94,17 +100,21 @@ async function checkKey(d) {
 
 $('save').addEventListener('click', async () => {
   say('');
-  const d = await draft();
+  const d = draft();
   if (!d) return;
   const granted = await requestAccess(d.baseUrl);
+  // A folder of the account of an earlier key is not one of this account.
+  const reset = foldersKey && d.apiKey !== foldersKey && folderEl.value !== '0';
+  if (reset) setFolderOptions([], '0', '');
+  foldersKey = d.apiKey;
   await saveSettings({ ...d, folderId: folderEl.value || '0', folderName: currentFolderName() });
   if (!granted) return say(t('errPermission'));
-  if (!d.apiKey || (await checkKey(d))) say(t('okSaved'), true);
+  if (!d.apiKey || (await checkKey(d))) say(t('okSaved') + (reset ? '. ' + t('folderReset') : ''), true);
 });
 
 $('validate').addEventListener('click', async () => {
   say('');
-  const d = await draft();
+  const d = draft();
   if (!d) return;
   if (!d.apiKey) return fieldError(keyEl, t('errKeyEmpty'));
   if (!(await requestAccess(d.baseUrl))) return say(t('errPermission'));
@@ -114,14 +124,17 @@ $('validate').addEventListener('click', async () => {
 
 $('load').addEventListener('click', async () => {
   say('');
-  const d = await draft();
+  const d = draft();
   if (!d) return;
   if (!d.apiKey) return fieldError(keyEl, t('errKeyEmpty'));
+  const asked = requestAccess(d.baseUrl);
   try {
-    if (!(await requestAccess(d.baseUrl))) throw new Error(t('errPermission'));
+    if (!(await asked)) throw new Error(t('errPermission'));
     const list = await loadFolders(d);
-    setFolderOptions(list, folderEl.value, '');
-    say(t('okFolders', [String(list.length)]), true);
+    // The list is complete up to 300 folders; then the chosen one may just not be in it.
+    const there = setFolderOptions(list, folderEl.value, list.length < 300 ? null : currentFolderName());
+    foldersKey = d.apiKey;
+    say(there ? t('okFolders', [String(list.length)]) : t('folderGone'), there);
   } catch (e) {
     say(e.message);
   }

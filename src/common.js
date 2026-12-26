@@ -6,17 +6,20 @@ export const MAX_RECENT = 100;
 export const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
 
 export class ApiError extends Error {
-  constructor(message, status) {
+  constructor(message, status, retryAfter) {
     super(message);
     this.status = status || 0;
+    this.retryAfter = retryAfter || 0; // seconds, of a 429
   }
 }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Translate static markup: data-i18n (text), data-i18n-title, data-i18n-ph (placeholder), data-i18n-aria (name for screen readers).
 export function applyI18n(root = document) {
+  const dir = chrome.i18n.getMessage('@@bidi_dir');
+  if (dir) document.documentElement.dir = dir;
+  if (chrome.i18n.getUILanguage) document.documentElement.lang = chrome.i18n.getUILanguage();
   for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
   for (const el of root.querySelectorAll('[data-i18n-title]')) {
     el.title = t(el.dataset.i18nTitle);
@@ -115,9 +118,52 @@ export async function apiGet(settings, path, params = {}) {
   const json = await res.json().catch(() => null);
   const code = json && json.status !== undefined ? Number(json.status) : res.status;
   if (!res.ok || !json || code >= 400) {
-    throw new ApiError((json && (json.msg || json.message)) || 'HTTP ' + res.status, res.ok ? code : res.status);
+    throw new ApiError((json && (json.msg || json.message)) || 'HTTP ' + res.status, res.ok ? code : res.status, Number(res.headers.get('Retry-After')) || 0);
   }
   return json;
+}
+
+/** The settings and the site access, read beforehand: a click may only ask for access before its first await. */
+export function accountState(onChange = () => {}) {
+  const state = { settings: null, access: false };
+  const load = async () => {
+    const settings = await getSettings();
+    state.access = await hasAccess(settings.baseUrl);
+    state.settings = settings;
+    onChange(state);
+  };
+  state.ready = load();
+  chrome.storage.onChanged.addListener((changes, area) => area === 'local' && changes.settings && load());
+  chrome.permissions.onAdded.addListener(load);
+  chrome.permissions.onRemoved.addListener(load);
+  /** For a click that uses the account: resolves '' or the key of the message saying why it cannot. */
+  state.allow = () => {
+    const { settings } = state;
+    if (!settings) return state.ready.then(() => state.allow());
+    if (!settings.apiKey) return Promise.resolve('errNoKey');
+    if (state.access) return Promise.resolve('');
+    return chrome.permissions.request({ origins: hostPatterns(settings.baseUrl) }).then(
+      (ok) => (ok ? '' : 'errPermission'),
+      () => 'errPermission'
+    );
+  };
+  return state;
+}
+
+/**
+ * The default folder may have been deleted, or belong to the account of an earlier key. Uploads from
+ * links and copies would land in the top level without a word; an upload token is refused for such a folder.
+ */
+export async function checkFolder(settings) {
+  if (settings.folderId === '0') return { settings, gone: false };
+  try {
+    await apiGet(settings, '/api/upload/token', { fld_id: settings.folderId });
+  } catch (e) {
+    if (e.status === 404 && /folder not found/i.test(e.message)) {
+      return { settings: await saveSettings({ folderId: '0', folderName: '' }), gone: true };
+    }
+  }
+  return { settings, gone: false };
 }
 
 // Folder tree (flattened with depth), up to 4 levels.
@@ -149,7 +195,7 @@ export async function getItems() {
 export function mutateItems(fn) {
   return withLock(async () => {
     const cur = await getItems();
-    const next = fn(cur) || cur;
+    const next = (await fn(cur)) || cur;
     await chrome.storage.local.set({ recent: next.slice(0, MAX_RECENT) });
     return next;
   });
@@ -159,8 +205,10 @@ export const addItem = (item) => mutateItems((l) => [item, ...l]);
 export const updateItem = (id, patch) => mutateItems((l) => l.map((i) => (i.id === id ? Object.assign({}, i, patch) : i)));
 export const removeItem = (id) => mutateItems((l) => l.filter((i) => i.id !== id));
 export const isFinal = (st) => st === 'ready' || st === 'failed';
+// Held by the page that uploads a file, for as long as it does.
+export const uploadLock = (id) => 'fh-up-' + id;
 
-// Only watch pages and embeds, never file or download links.
+// Only watch pages, file pages and embeds, never file or download addresses.
 export function watchUrl(base, code) {
   return `${base}/v/${code}`;
 }
@@ -170,6 +218,9 @@ export function embedUrl(base, code) {
 export function embedCode(base, code) {
   return `<iframe src="${embedUrl(base, code)}" width=640 height=360 frameborder=0 allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>`;
 }
+
+/** The page of a finished upload: the watch page of a video, the page of anything else. */
+export const itemUrl = (base, item) => (item.code ? watchUrl(base, item.code) : item.page || '');
 
 export function validHttpUrl(s) {
   try {

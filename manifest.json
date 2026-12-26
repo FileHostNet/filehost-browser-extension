@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDescription__",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "default_locale": "en",
   "minimum_chrome_version": "110",
   "icons": {
@@ -27,7 +27,7 @@
     "service_worker": "src/background.js",
     "type": "module"
   },
-  "permissions": ["contextMenus", "storage", "notifications", "activeTab", "scripting"],
+  "permissions": ["contextMenus", "storage", "notifications", "activeTab", "scripting", "alarms"],
   "optional_host_permissions": [
     "https://filehost.net/*",
     "https://*.filehost.net/*",

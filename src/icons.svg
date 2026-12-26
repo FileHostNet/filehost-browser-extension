@@ -15,5 +15,6 @@
   <symbol id="trash" viewBox="0 0 24 24"><path opacity=".45" d="M5.5 8.5h13l-.9 11.600a2 2 0 0 1-2 1.900H8.400a2 2 0 0 1-2-1.900z"/><path d="M9.3 2.5h5.400l1 2H20.5v2.3h-17V4.5h4.800z"/></symbol>
   <symbol id="eye" viewBox="0 0 24 24"><path opacity=".45" d="M12 5C6.200 5 2.700 9.300 1.5 12c1.200 2.700 4.700 7 10.5 7s9.300-4.300 10.5-7C21.300 9.300 17.800 5 12 5z"/><circle cx="12" cy="12" r="3.5"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 7.9 9.3h-2.6A5.5 5.5 0 1 1 12 6.500c1.500 0 2.900.6 3.900 1.600L13 11h7V4l-2.3 2.3A8 8 0 0 0 12 4z"/></symbol>
   <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.5 5 5 10-11"/></symbol>
 </svg>

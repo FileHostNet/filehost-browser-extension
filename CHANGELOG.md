@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 (2026-12-26)
+
+- The extension in 17 languages: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi, right to left where the language is.
+- *Upload files* in the popup opens a tab, where the upload goes on. Closing that tab warns, a second window no longer marks a running upload as interrupted, and picking an interrupted file again continues it.
+- Uploads wait when the encoding queue is full, renew a token that ran out before the start, use the second upload server when the first cannot be reached and ask again for a result that takes long. *Cancel* also works on queued uploads.
+- Files that are not videos finish with their file page, for uploads and remote uploads.
+- Remote uploads are followed with far fewer API calls, also after the browser stopped the extension (new permission: `alarms`), and a video still in the queue stays *Processing* for up to 3 days. Failed ones say why and can be retried, finished ones can be opened.
+- Link finder: player and `/d/` links and embedded players, addresses in capitals, web components; more than 500 links are reported, a failed check can be retried, and more than 20 picked links open in batches.
+- *Save to account* says how many videos, asks above 20 and skips those copied before.
+- *Link codes*: file and folder links give their page, words that are no codes are reported.
+- A default folder that no longer exists is replaced by the top level, and the extension says so.
+- Keyboard: arrow keys change tabs, and lists keep the focus while they update.
+
 ## 1.1.1 (2026-12-26)
 
 - Links behind a forum's redirect page are found (`/out?url=https%3A%2F%2Ffilehost.net%2F...`).

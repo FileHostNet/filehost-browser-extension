@@ -4,16 +4,17 @@ Find every [FileHost.net](https://filehost.net) link on a page, download or save
 
 ## Features
 
-- **Links on this page**: click the extension and it lists the page's FileHost.net videos, files and folders with name, size and state (available, processing, not found). It also finds links in plain text, code boxes and behind a forum's redirect page. Pick the ones you want and
+- **Links on this page**: click the extension and it lists the page's FileHost.net videos, files and folders with name, size and state (available, processing, not found). It also finds embedded players, links in plain text and code boxes, and links behind a forum's redirect page. The first 500 links of a page are shown. Pick the ones you want and
   - **Download** them: each one's FileHost.net page opens and, with Premium, the download starts right away; a folder comes as one ZIP. Without Premium you get the page with its usual wait.
-  - **Open** or **Copy** them all.
-  - **Save to account**: copies the videos to your account (needs an API key; the owner must allow copies).
+  - **Open** or **Copy** them all. More than 20 picked pages open in batches of 20.
+  - **Save to account**: copies the videos to your account (needs an API key; the owner must allow copies). Videos copied before are skipped.
 
   Also in the menu of the toolbar button and of selected text: *Find FileHost links on this page*. No API key or site access is needed for the list.
-- **Right-click remote upload**: on a link, a video or the page, choose *Remote upload to FileHost*. A badge and notifications show progress until the video is ready.
-- **Popup**: paste many URLs (one per line), upload local files, see recent uploads with copy buttons.
+- **Right-click remote upload**: on a link, a video or the page, choose *Remote upload to FileHost*. A badge and notifications show progress until the video or file is ready.
+- **Popup**: paste many URLs (one per line) and see recent uploads with copy, open and retry buttons. *Upload files* opens a tab, so the upload goes on while you do other things; keep that tab open. Picking an interrupted file again continues it.
 - **Link generator**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once.
 - **Settings**: API key, default folder, and the FileHost.net address.
+- **Languages**: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi.
 
 Links always point to FileHost.net pages or the player (`/e/CODE`), never to files, and downloads always start on those pages.
 
@@ -41,9 +42,12 @@ The list of links works at once. To upload and to save videos to your account:
 | `contextMenus` | The *Remote upload to FileHost* and *Find FileHost links on this page* menu items |
 | `storage` | Your API key, settings and recent uploads, kept in this browser only |
 | `notifications` | Upload finished or failed |
+| `alarms` | Look for the state of running uploads again after the browser stopped the extension in the background |
 | `activeTab` | Access to the page in front of you, only when you click the extension or its menu |
 | `scripting` | Look for FileHost.net links on that page |
 | `filehost.net` (asked when you save) | Talk to the FileHost.net API |
+
+Uploaded files go to FileHost.net and its own upload servers, which may be on another domain.
 
 See [PRIVACY.md](PRIVACY.md).
 

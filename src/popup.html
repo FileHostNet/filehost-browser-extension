@@ -16,19 +16,21 @@
     </div>
   </header>
   <nav class="tabs" role="tablist">
-    <button class="tab" type="button" role="tab" data-tab="page"><svg class="ico"><use href="icons.svg#download"/></svg><span data-i18n="tabPage"></span><span class="count" id="foundCount"></span></button>
-    <button class="tab active" type="button" role="tab" data-tab="upload"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="tabUpload"></span></button>
-    <button class="tab" type="button" role="tab" data-tab="recent"><svg class="ico"><use href="icons.svg#folder"/></svg><span data-i18n="tabRecent"></span></button>
-    <button class="tab" type="button" role="tab" data-tab="links"><svg class="ico"><use href="icons.svg#code"/></svg><span data-i18n="tabLinks"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="page" id="t-page" aria-controls="p-page" aria-selected="false" tabindex="-1"><svg class="ico"><use href="icons.svg#download"/></svg><span data-i18n="tabPage"></span><span class="count" id="foundCount"></span></button>
+    <button class="tab active" type="button" role="tab" data-tab="upload" id="t-upload" aria-controls="p-upload" aria-selected="true" tabindex="0"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="tabUpload"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="recent" id="t-recent" aria-controls="p-recent" aria-selected="false" tabindex="-1"><svg class="ico"><use href="icons.svg#folder"/></svg><span data-i18n="tabRecent"></span></button>
+    <button class="tab" type="button" role="tab" data-tab="links" id="t-links" aria-controls="p-links" aria-selected="false" tabindex="-1"><svg class="ico"><use href="icons.svg#code"/></svg><span data-i18n="tabLinks"></span></button>
   </nav>
 
-  <section class="panel" id="p-page" hidden>
+  <section class="panel" role="tabpanel" aria-labelledby="t-page" id="p-page" hidden>
     <div class="row between small list-head" id="foundbar" hidden>
       <label class="check"><input id="foundAll" type="checkbox"><span data-i18n="btnSelectAll"></span></label>
       <span class="muted" id="foundPicked"></span>
     </div>
     <div id="found" class="list"></div>
+    <div id="foundMore" class="muted small" hidden></div>
     <div id="pagemsg" class="msg" role="status"></div>
+    <button id="pageRetry" class="btn" type="button" hidden><svg class="ico"><use href="icons.svg#retry"/></svg><span data-i18n="btnRetry"></span></button>
     <div class="actions" id="foundactions" hidden>
       <button id="pgDownload" class="btn primary" type="button" data-i18n-title="tipDownload"><svg class="ico"><use href="icons.svg#download"/></svg><span data-i18n="btnDownload"></span></button>
       <button id="pgOpen" class="btn" type="button"><svg class="ico"><use href="icons.svg#open"/></svg><span data-i18n="btnOpen"></span></button>
@@ -37,7 +39,7 @@
     </div>
   </section>
 
-  <section class="panel" id="p-upload">
+  <section class="panel" role="tabpanel" aria-labelledby="t-upload" id="p-upload">
     <div class="block" id="nokey" hidden>
       <span class="label" data-i18n="errNoKey"></span>
       <div class="row">
@@ -53,7 +55,7 @@
     <div class="block">
       <div class="row between">
         <span class="label" data-i18n="lblDevice"></span>
-        <button id="pick" class="btn" type="button" data-i18n-title="tipKeepOpen"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="btnFile"></span></button>
+        <button id="pick" class="btn" type="button" data-i18n-title="tipPickOpens"><svg class="ico"><use href="icons.svg#upload"/></svg><span data-i18n="btnFile"></span></button>
       </div>
       <input id="file" type="file" multiple hidden>
     </div>
@@ -61,12 +63,13 @@
     <div id="upmsg" class="msg" role="status"></div>
   </section>
 
-  <section class="panel" id="p-recent" hidden>
+  <section class="panel" role="tabpanel" aria-labelledby="t-recent" id="p-recent" hidden>
     <div id="recent" class="list"></div>
+    <div id="recentmsg" class="msg" role="status"></div>
     <div class="actions"><button id="clear" class="btn" type="button"><svg class="ico"><use href="icons.svg#trash"/></svg><span data-i18n="btnClearDone"></span></button></div>
   </section>
 
-  <section class="panel" id="p-links" hidden>
+  <section class="panel" role="tabpanel" aria-labelledby="t-links" id="p-links" hidden>
     <div class="row between small list-head">
       <label class="check"><input id="all" type="checkbox"><span data-i18n="btnSelectAll"></span></label>
       <span class="muted" data-i18n="lblFinished"></span>
@@ -81,7 +84,7 @@
       <button id="gen" class="btn primary" type="button" data-i18n="btnGenerate"></button>
     </div>
     <div class="field" id="outbox" hidden>
-      <textarea id="out" readonly spellcheck="false" data-i18n-aria="lblOutput"></textarea>
+      <textarea id="out" dir="ltr" readonly spellcheck="false" data-i18n-aria="lblOutput"></textarea>
       <button id="copyOut" class="btn" type="button"><svg class="ico"><use href="icons.svg#copy"/></svg><span data-i18n="btnCopy"></span></button>
     </div>
     <div id="linkmsg" class="msg" role="status"></div>
