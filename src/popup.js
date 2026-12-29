@@ -5,6 +5,8 @@ import {
 import { uploadFile } from './upload.js';
 import { FORMATS, parseCodes, buildLinks } from './links.js';
 import { initPageLinks, foundLinks, storeFound } from './page-links.js';
+import { dropdown } from './select.js';
+import { initSettings, resumeLater, resumeNow } from './settings.js';
 
 applyI18n();
 const $ = (id) => document.getElementById(id);
@@ -26,6 +28,7 @@ const account = accountState();
 const tabs = [...document.querySelectorAll('.tab')];
 // In languages with long words the four names do not fit beside their icons: the icons go.
 const bar = document.querySelector('.tabs');
+let settingsOpen = false;
 const fitTabs = () => {
   bar.classList.remove('tight');
   bar.classList.toggle('tight', bar.scrollWidth > bar.clientWidth);
@@ -34,6 +37,7 @@ fitTabs();
 new MutationObserver(fitTabs).observe(bar, { childList: true, characterData: true, subtree: true });
 for (const btn of tabs) {
   btn.addEventListener('click', () => {
+    showSettings(false);
     for (const b of tabs) {
       b.classList.toggle('active', b === btn);
       b.setAttribute('aria-selected', String(b === btn));
@@ -52,11 +56,42 @@ document.querySelector('.tabs').addEventListener('keydown', (e) => {
   shown[to].focus();
   shown[to].click();
 });
-$('options').addEventListener('click', () => chrome.runtime.openOptionsPage());
-$('addKey').addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+// ---- Settings: a view of this window. The gear opens it; the gear, the arrow or a tab leaves it ----
+let forKey = false; // opened from Upload because the key is missing: back there once it works
+const loadSettings = initSettings({
+  onKeyWorks: (text) => {
+    if (!forKey) return;
+    switchTo('upload');
+    flash($('upmsg'), text, true);
+  },
+});
+function showSettings(on) {
+  if (on === settingsOpen) return;
+  settingsOpen = on;
+  document.body.classList.toggle('in-settings', on);
+  $('options').setAttribute('aria-expanded', String(on));
+  $('p-settings').hidden = !on;
+  const tab = tabs.find((b) => b.classList.contains('active'));
+  tab.setAttribute('aria-selected', String(!on));
+  $('p-' + tab.dataset.tab).hidden = on;
+  if (on) return loadSettings();
+  forKey = false;
+}
+$('options').addEventListener('click', () => showSettings(!settingsOpen));
+$('back').addEventListener('click', () => {
+  showSettings(false);
+  $('options').focus();
+});
+$('addKey').addEventListener('click', () => {
+  showSettings(true);
+  forKey = true;
+});
+$('getKey').addEventListener('click', resumeLater);
 $('openTab').addEventListener('click', async () => {
   const found = foundLinks();
-  await chrome.tabs.create({ url: found.length ? await storeFound(found) : chrome.runtime.getURL('src/popup.html?tab=1') });
+  const url = found.length ? await storeFound(found) : chrome.runtime.getURL('src/popup.html?tab=1');
+  await chrome.tabs.create({ url: url + (settingsOpen ? '&settings=1' : '') });
   window.close();
 });
 
@@ -366,7 +401,10 @@ function renderReady() {
     let row = readyRows.get(key);
     if (!row) {
       const cb = el('input', { type: 'checkbox' });
-      cb.addEventListener('change', () => (cb.checked ? selected.add(key) : selected.delete(key)));
+      cb.addEventListener('change', () => {
+        cb.checked ? selected.add(key) : selected.delete(key);
+        generate();
+      });
       const name = el('span', { class: 'name grow', dir: 'auto' });
       row = { cb, name, node: el('label', { class: 'item pick' }, cb, name) };
       readyRows.set(key, row);
@@ -381,6 +419,7 @@ function renderReady() {
 $('all').addEventListener('change', () => {
   for (const i of readyItems()) $('all').checked ? selected.add(readyKey(i)) : selected.delete(readyKey(i));
   renderReady();
+  generate();
 });
 
 for (const f of FORMATS) {
@@ -389,10 +428,14 @@ for (const f of FORMATS) {
   o.textContent = t(f.label);
   $('format').append(o);
 }
+dropdown($('format'));
 
-/** Name, thumbnail and kind of the account's own codes. */
-async function fetchInfo(settings, codes) {
-  const map = new Map();
+/** Name, thumbnail and kind of the account's own codes; asked once for each. */
+const infoOf = new Map();
+async function fetchInfo(settings, wanted) {
+  const map = infoOf;
+  const codes = wanted.filter((code) => !map.has(code));
+  for (const code of codes) map.set(code, {});
   for (let i = 0; i < codes.length; i += 50) {
     try {
       const json = await apiGet(settings, '/api/file/info', { file_code: codes.slice(i, i + 50).join(',') });
@@ -403,6 +446,7 @@ async function fetchInfo(settings, codes) {
         if (r.type === 'file') Object.assign(map.get(code), { type: 'file', url: r.download_url });
       }
     } catch (e) {
+      if (e.status !== 404) for (const code of codes.slice(i)) map.delete(code); // not answered: asked again
       if (e.status === 401 || e.status === 403) throw e;
       /* 404: none of these codes known, fall back to codes */
     }
@@ -410,29 +454,42 @@ async function fetchInfo(settings, codes) {
   return map;
 }
 
-$('gen').addEventListener('click', async () => {
+/** The codes follow every choice at once: what is picked, what is typed, the format. */
+let generation = 0;
+async function generate() {
+  const run = ++generation;
   const msg = $('linkmsg');
-  flash(msg, '');
   const settings = await getSettings();
   const known = new Set(items.map((i) => i.code).filter(Boolean));
   const { entries, ignored } = parseCodes([...selected, $('codes').value].join('\n'), settings.baseUrl, known);
   const skipped = ignored.length ? t('ignoredWords', [shortLabel(ignored.join(', '), 80)]) : '';
-  if (!entries.length) return flash(msg, skipped || t('errEmpty'));
+  if (!entries.length) {
+    $('outbox').hidden = true;
+    return flash(msg, skipped);
+  }
   let info = new Map();
+  let problem = ''; // names and thumbnails are missing then, the links are not
   if (settings.apiKey && (await hasAccess(settings.baseUrl))) {
     try {
       info = await fetchInfo(settings, entries.filter((e) => e.type === 'video' || e.type === 'file').map((e) => e.code));
     } catch (e) {
-      return flash(msg, e.message);
+      problem = e.message;
     }
   }
+  if (run !== generation) return; // a later choice is already being answered
   const full = entries.map((e) => {
     const item = items.find((i) => (e.url ? i.page === e.url : i.code === e.code)) || {};
     return { ...e, title: item.title, ...(info.get(e.code) || {}) };
   });
   $('outbox').hidden = false;
   $('out').value = buildLinks(full, $('format').value, settings.baseUrl);
-  flash(msg, skipped);
+  flash(msg, problem || skipped);
+}
+$('format').addEventListener('change', generate);
+let typing = 0;
+$('codes').addEventListener('input', () => {
+  clearTimeout(typing);
+  typing = setTimeout(generate, 350);
 });
 
 $('copyOut').addEventListener('click', () => {
@@ -457,7 +514,14 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && (changes.recent || changes.settings)) refresh();
 });
 
-initPageLinks({ el, flash, copy, switchTo, account })();
+(async () => {
+  if (new URLSearchParams(location.search).has('settings') || (!fullTab && (await resumeNow()))) {
+    showSettings(true);
+    forKey = !fullTab;
+  }
+  // Links found while the settings are open do not take the user away from them.
+  initPageLinks({ el, flash, copy, switchTo: (tab) => settingsOpen || switchTo(tab), account })();
+})();
 
 (async () => {
   await settleOrphans();

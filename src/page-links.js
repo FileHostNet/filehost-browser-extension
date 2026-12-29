@@ -44,7 +44,7 @@ export function initPageLinks({ el, flash, copy, switchTo, account }) {
     $('foundbar').hidden = $('foundactions').hidden = !links.length;
     $('foundMore').textContent = truncated ? t('noteTruncated', [String(MAX_LINKS)]) : '';
     $('foundMore').hidden = !truncated;
-    if (!links.length && !scanError) box.append(el('div', { class: 'empty' }, icon('download'), t('emptyPage')));
+    if (!links.length) box.append(el('div', { class: 'empty' }, icon(scanError ? 'blocked' : 'download'), scanError || t('emptyPage')));
     for (const l of links) {
       const cb = el('input', { type: 'checkbox' });
       cb.checked = l.checked && l.state !== 'missing';
@@ -179,7 +179,6 @@ export function initPageLinks({ el, flash, copy, switchTo, account }) {
     truncated = Boolean(more);
     scanError = error || '';
     render();
-    if (scanError) flash(msg, scanError);
     if (!links.length) return;
     switchTo('page');
     await check(links);

@@ -36,7 +36,7 @@ export function icon(name, cls = 'ico') {
   svg.setAttribute('class', cls);
   svg.setAttribute('aria-hidden', 'true');
   const use = document.createElementNS(ns, 'use');
-  use.setAttribute('href', 'icons.svg#' + name);
+  use.setAttribute('href', '#i-' + name);
   svg.append(use);
   return svg;
 }

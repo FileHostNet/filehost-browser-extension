@@ -2,44 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FileHost.net</title>
-  <link rel="icon" href="../icons/icon32.png">
-  <link rel="stylesheet" href="ui.css">
+  <script src="options.js"></script>
 </head>
-<body class="full">
-  <header class="head">
-    <a class="logo" href="https://filehost.net" target="_blank" rel="noopener"><picture><source srcset="logo-on-light.svg" media="(prefers-color-scheme: light)"><img src="logo.svg" alt="FileHost.net"></picture></a>
-  </header>
-  <main class="panel">
-    <h1 data-i18n="optTitle"></h1>
-    <div class="block options">
-      <div class="field">
-        <div class="row between"><label class="label" for="key" data-i18n="lblApiKey"></label><a id="getKey" class="small" target="_blank" rel="noopener" data-i18n="btnGetKey"></a></div>
-        <div class="row">
-          <div class="pass"><input id="key" type="password" dir="ltr" autocomplete="off" spellcheck="false" data-i18n-title="tipApiKey"><button id="eye" type="button" aria-pressed="false" data-i18n-title="tipShowKey"><svg class="ico"><use href="icons.svg#eye"/></svg></button></div>
-          <button id="validate" class="btn tall" type="button" data-i18n="btnValidate"></button>
-        </div>
-        <div id="keyError" class="field-error" role="alert"></div>
-      </div>
-      <div class="field">
-        <label class="label" for="folder" data-i18n="lblFolder"></label>
-        <div class="row">
-          <select id="folder" class="grow"></select>
-          <button id="load" class="btn tall" type="button" data-i18n="btnLoadFolders"></button>
-        </div>
-      </div>
-      <div class="field">
-        <label class="label" for="base" data-i18n="lblBase"></label>
-        <input id="base" type="url" dir="ltr" spellcheck="false" placeholder="https://filehost.net" data-i18n-title="tipBase">
-        <div id="baseError" class="field-error" role="alert"></div>
-      </div>
-      <div class="row between foot">
-        <div id="msg" class="msg" role="status"></div>
-        <button id="save" class="btn primary tall" type="button" data-i18n="btnSave"></button>
-      </div>
-    </div>
-  </main>
-  <script type="module" src="options.js"></script>
-</body>
+<body></body>
 </html>

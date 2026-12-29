@@ -18,8 +18,8 @@ Find every [FileHost.net](https://filehost.net) link on a page, download or save
   Also in the menu of the toolbar button and of selected text: *Find FileHost links on this page*. No API key or site access is needed for the list.
 - **Right-click remote upload**: on a link, a video or the page, choose *Remote upload to FileHost*. A badge and notifications show progress until the video or file is ready.
 - **Popup**: paste many URLs (one per line) and see recent uploads with copy, open and retry buttons. *Upload files* opens a tab, so the upload goes on while you do other things; keep that tab open. Picking an interrupted file again continues it.
-- **Link generator**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once.
-- **Settings**: API key, default folder, and the FileHost.net address.
+- **Link codes**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once, ready while you pick.
+- **Settings** in the same window: API key, default folder, and the FileHost.net address.
 - **Languages**: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi.
 
 Links always point to FileHost.net pages or the player (`/e/CODE`), never to files, and downloads always start on those pages.
@@ -38,7 +38,7 @@ From the stores (once published) or from [Releases](../../releases):
 The list of links works at once. To upload and to save videos to your account:
 
 1. Create an API key on FileHost.net in [Settings > API Access](https://filehost.net/dashboard/settings/api).
-2. Open the extension's settings, paste the key and save. The browser asks once for access to filehost.net.
+2. Click the gear in the extension, paste the key and save. The browser asks once for access to filehost.net.
 3. Optional: pick a default folder.
 
 ## Try it
@@ -69,7 +69,7 @@ node gen-icons.mjs  # regenerate the icons
 ```
 
 
-Load the folder itself as an unpacked extension in Chrome while developing. Firefox needs the build (its manifest uses background scripts and a gecko id). For a local FileHost.net server, set the address in the options to `http://127.0.0.1:<port>`.
+Load the folder itself as an unpacked extension in Chrome while developing. Firefox needs the build (its manifest uses background scripts and a gecko id). For a local FileHost.net server, set the address in the settings to `http://127.0.0.1:<port>`.
 
 Releases are built by GitHub Actions from a `v*` tag; the tag must match `version` in `manifest.json`.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 (2026-12-29)
+
+- The settings are part of the window: the gear opens them beside the tabs, and the arrow, the gear or any tab leads back. After *Get an API key* the popup opens in them again, and once the key works you are back at Upload.
+- *Save* checks the key too and rests while nothing changed. The folders load when their list is opened, and the address, which hardly anyone changes, is folded away.
+- Lists for the format and the default folder in the look of the site, with keyboard and typing.
+- *Link codes* follow every choice at once, without a button, and are there even when the API key is refused.
+- Pages extensions may not read (browser pages, stores) get a plain message instead of an error.
+
 ## 1.2.0 (2026-12-26)
 
 - The extension in 17 languages: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi, right to left where the language is.
