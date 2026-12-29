@@ -31,7 +31,7 @@ It follows your browser's light or dark theme and opens in a full tab for long l
 From the stores (once published) or from [Releases](../../releases):
 
 - **Chrome / Edge**: download `filehost-extension-chrome-<version>.zip`, unzip it, open `chrome://extensions` (`edge://extensions`), turn on Developer mode, *Load unpacked* and pick the folder.
-- **Firefox**: download `filehost-extension-firefox-<version>.zip` and load it in `about:debugging#/runtime/this-firefox` with *Load Temporary Add-on* (signed builds come from addons.mozilla.org).
+- **Firefox**: open [the extension's page](https://filehost.net/integrations/browser-extension) in Firefox and click *Add to Firefox*: it installs the version signed by Mozilla. To try a build of your own, load its zip in `about:debugging#/runtime/this-firefox` with *Load Temporary Add-on*; it stays until Firefox is closed.
 
 ## Setup
 
