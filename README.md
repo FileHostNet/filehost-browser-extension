@@ -2,6 +2,11 @@
 
 Find every [FileHost.net](https://filehost.net) link on a page, download or save them together, upload from any page and turn your uploads into forum posts. Manifest V3, one codebase for Chrome, Edge and Firefox 140+, plain ES modules, no remote code.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/screenshots/2-light-theme.png">
+  <img src=".github/screenshots/1-links-on-a-page.png" alt="The extension lists the FileHost.net videos, files and folders linked on a page, with size and state">
+</picture>
+
 ## Features
 
 - **Links on this page**: click the extension and it lists the page's FileHost.net videos, files and folders with name, size and state (available, processing, not found). It also finds embedded players, links in plain text and code boxes, and links behind a forum's redirect page. The first 500 links of a page are shown. Pick the ones you want and
@@ -15,6 +20,14 @@ Find every [FileHost.net](https://filehost.net) link on a page, download or save
 - **Link generator**: plain links, BBCode with thumbnail, BBCode text, HTML, Markdown or embed code for many uploads at once.
 - **Settings**: API key, default folder, and the FileHost.net address.
 - **Languages**: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi.
+
+| Remote upload | Link codes |
+|---|---|
+| ![Links to import, one per line, and the state of running uploads](.github/screenshots/4-remote-upload.png) | ![BBCode made from finished uploads](.github/screenshots/5-link-codes.png) |
+
+The same in a full tab, for long lists:
+
+![The list of links in a full browser tab](.github/screenshots/3-full-tab.png)
 
 Links always point to FileHost.net pages or the player (`/e/CODE`), never to files, and downloads always start on those pages.
 
