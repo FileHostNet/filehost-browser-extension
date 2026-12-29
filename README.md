@@ -1,11 +1,12 @@
 # FileHost.net browser extension
 
-Find every [FileHost.net](https://filehost.net) link on a page, download or save them together, upload from any page and turn your uploads into forum posts. Manifest V3, one codebase for Chrome, Edge and Firefox 140+, plain ES modules, no remote code.
+![Every FileHost.net link on the page, in one list: the extension shows three videos, a file and a folder with size and state](.github/screenshots/preview.webp)
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/screenshots/2-light-theme.png">
-  <img src=".github/screenshots/1-links-on-a-page.png" alt="The extension lists the FileHost.net videos, files and folders linked on a page, with size and state">
-</picture>
+Find every [FileHost.net](https://filehost.net) link on a page, download or save them together, upload from any page and turn your uploads into forum posts. For Chrome, Edge and Firefox 140+.
+
+| Upload from any page | Follow your uploads | Get codes for your posts |
+|---|---|---|
+| ![Links to import, one per line, and a button for files of this device](.github/screenshots/upload.webp) | ![Recent uploads with progress, copy and open buttons](.github/screenshots/recent.webp) | ![Links made from finished uploads](.github/screenshots/link-codes.webp) |
 
 ## Features
 
@@ -21,17 +22,9 @@ Find every [FileHost.net](https://filehost.net) link on a page, download or save
 - **Settings**: API key, default folder, and the FileHost.net address.
 - **Languages**: English, German, Spanish, French, Italian, Portuguese (Brazil), Polish, Russian, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified), Arabic, Persian and Hindi.
 
-| Remote upload | Link codes |
-|---|---|
-| ![Links to import, one per line, and the state of running uploads](.github/screenshots/4-remote-upload.png) | ![BBCode made from finished uploads](.github/screenshots/5-link-codes.png) |
-
-The same in a full tab, for long lists:
-
-![The list of links in a full browser tab](.github/screenshots/3-full-tab.png)
-
 Links always point to FileHost.net pages or the player (`/e/CODE`), never to files, and downloads always start on those pages.
 
-It follows your browser's light or dark theme and looks like the site.
+It follows your browser's light or dark theme and opens in a full tab for long lists. Manifest V3, plain ES modules, no remote code.
 
 ## Install
 
