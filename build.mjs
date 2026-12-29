@@ -97,7 +97,7 @@ function zip(entries) {
   return Buffer.concat([...locals, cd, end]);
 }
 
-rmSync(dist, { recursive: true, force: true });
+for (const old of ['chrome', 'firefox']) rmSync(join(dist, old), { recursive: true, force: true }); // dist/submission (store/make-submission.mjs) stays
 mkdirSync(dist, { recursive: true });
 
 const assets = ['src', 'icons', '_locales'].flatMap((d) => listFiles(d));
